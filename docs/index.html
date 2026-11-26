@@ -3,8 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Acme Order Support</title>
-<meta name="description" content="Self-playing replay of real conversations with an Agentforce service agent, with what ran behind each reply.">
+<title>Agentforce Order Support Agent: Architecture &amp; Testing Demo</title>
+<meta name="description" content="A working Agentforce service agent built with Agent Script, Apex, Flow and Data Cloud: replayed conversations, architecture, and how it was tested.">
+<link rel="canonical" href="https://ahdithanu.github.io/agentforce-order-support/">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Ahdi">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%230f6b5c%22/%3E%3Cpath d=%22M18 34l9 9 19-21%22 stroke=%22white%22 stroke-width=%227%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Acme Order Support">
+<meta property="og:title" content="Agentforce Order Support Agent: Architecture &amp; Testing Demo">
+<meta property="og:description" content="A working Agentforce service agent built with Agent Script, Apex, Flow and Data Cloud: replayed conversations, architecture, and how it was tested.">
+<meta property="og:url" content="https://ahdithanu.github.io/agentforce-order-support/">
+<meta property="og:image" content="https://ahdithanu.github.io/agentforce-order-support/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Architecture diagram of an Agentforce service agent: model, code gate, Apex and Flow, Data Cloud, Omni-Channel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agentforce Order Support Agent: Architecture &amp; Testing Demo">
+<meta name="twitter:description" content="A working Agentforce service agent built with Agent Script, Apex, Flow and Data Cloud: replayed conversations, architecture, and how it was tested.">
+<meta name="twitter:image" content="https://ahdithanu.github.io/agentforce-order-support/img/og-card.png">
+<script type="application/ld+json">
+[
+ {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "An Agentforce service agent, built and tested end to end",
+  "description": "A working Agentforce service agent built with Agent Script, Apex, Flow and Data Cloud: replayed conversations, architecture, and how it was tested.",
+  "url": "https://ahdithanu.github.io/agentforce-order-support/",
+  "image": "https://ahdithanu.github.io/agentforce-order-support/img/og-card.png",
+  "datePublished": "2026-11-10",
+  "dateModified": "2026-11-26",
+  "author": {
+   "@type": "Person",
+   "name": "Ahdi",
+   "url": "https://github.com/ahdithanu"
+  },
+  "about": [
+   {
+    "@type": "Thing",
+    "name": "Salesforce Agentforce"
+   },
+   {
+    "@type": "Thing",
+    "name": "Agent Script"
+   },
+   {
+    "@type": "Thing",
+    "name": "Agentforce Testing Center"
+   },
+   {
+    "@type": "Thing",
+    "name": "Salesforce Data Cloud"
+   },
+   {
+    "@type": "Thing",
+    "name": "Omni-Channel"
+   },
+   {
+    "@type": "Thing",
+    "name": "AI agent evaluation"
+   }
+  ],
+  "keywords": "Agentforce, Agent Script, Agentforce testing, Testing Center, Data Cloud retrieval, Omni-Channel escalation, AI agent evaluation, customer service AI"
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+   {
+    "@type": "Question",
+    "name": "How do you test an Agentforce agent?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Test what the agent does, not only what it says. Check each turn's trace for the action that ran, and replay multi-turn conversations, not just single questions. In this build the Testing Center suite passed 11/11 while the agent was skipping a verification check on retries; a live multi-turn replay caught it (0 of 5 runs correct), and after the fix it passed 5 of 5. That replay now runs as a regression test."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "How do you stop an Agentforce agent from skipping a business rule?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Put the rule in code, not in the prompt. In Agent Script, an action marked with an available when condition does not exist for the model until the condition is true, so the order, Case and return actions only appear after Apex returns verified = true. Their inputs are bound to the verified order and email rather than filled in by the model, and the Apex re-checks ownership and runs in user mode."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "How does the agent answer policy questions without making things up?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Policy questions are answered from the policy documents through an Agentforce Data Library, which runs a hybrid search over a Data Cloud index. The agent must search before it answers and must decline when nothing covers the question. On the English evaluation set it answered 12 of 12 answerable questions and declined 4 of 4 questions the documents do not cover (agent version 11)."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "When does the agent hand off to a human?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "When the customer asks for a person, or after three failed verification attempts. Before handing off, Apex records a handoff Case with the reason and a short summary, and an Omni-Channel routing flow sends the chat to the service queue, so the person who picks it up does not start from zero."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "What KPIs would you measure for an AI service agent in production?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "Automated resolution rate, average handling time, escalation accuracy and cost per resolution. These are proposed production KPIs: this prototype has no production traffic, so they have not been measured. Session tracing, which this build already queries, provides most of the data needed."
+    }
+   },
+   {
+    "@type": "Question",
+    "name": "Is this a production deployment?",
+    "acceptedAnswer": {
+     "@type": "Answer",
+     "text": "No. It is a prototype running in a time-limited Salesforce demo org with fictional customers and orders. The replay on this page was recorded on 9 November 2026 against agent version 12 with real Apex, Flow and Data Cloud calls."
+    }
+   }
+  ]
+ },
+ {
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "Agentforce Order Support",
+  "codeRepository": "https://github.com/ahdithanu/agentforce-order-support",
+  "programmingLanguage": [
+   "Agent Script",
+   "Apex",
+   "Python"
+  ],
+  "runtimePlatform": "Salesforce Agentforce",
+  "author": {
+   "@type": "Person",
+   "name": "Ahdi",
+   "url": "https://github.com/ahdithanu"
+  }
+ }
+]
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -162,6 +296,15 @@ body.se-on { padding-bottom: 130px; }
 .legend4 .card { border-top: 3px solid var(--c); } .legend4 .k { font: 600 11px/1 var(--body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c); }
 .legend4 .lm { --c: var(--model); } .legend4 .lc { --c: var(--accent); } .legend4 .ld { --c: var(--data); } .legend4 .lh { --c: var(--human); }
 .legend4 p { font-size: 14px; }
+.faq { display: grid; gap: 8px; }
+.faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font: 600 20px/1 var(--body); color: var(--accent); }
+.faq details[open] summary::after { content: "–"; }
+.faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.faq h3 { font: 600 16px/1.35 var(--body); margin: 0; }
+.faq p { margin: 10px 0 0; max-width: 78ch; }
 @media (prefers-reduced-motion: reduce) { .dots i { animation: none; } .chat, .ran { scroll-behavior: auto; } }
 </style>
 </head>
@@ -169,12 +312,12 @@ body.se-on { padding-bottom: 130px; }
 <main class="page">
   <header>
     <span class="eyebrow">Agentforce order support · prototype</span>
-    <h1>Acme Order Support, in action</h1>
+    <h1>Acme Order Support: an Agentforce service agent, built and tested end to end</h1>
     <p class="summary">An Agentforce order support prototype demonstrating how conversational AI, enterprise workflows, and deterministic business logic can work together to automate customer interactions.</p>
     <p class="sub">Built to explore the technical architecture, reliability considerations, and business value of enterprise AI automation.</p>
     <nav class="jump" aria-label="Sections">
       <button type="button" class="se" id="seStart">SE Walkthrough (2 min)</button>
-      <a href="#problem">Problem</a><a href="#demo">Live replay</a><a href="#how">How it works</a><a href="#decisions">Engineering decisions</a><a href="#reliability">Exceptions</a><a href="#value">Business value</a><a href="#try">Try it live</a><a href="#explore">Go deeper</a>
+      <a href="#problem">Problem</a><a href="#demo">Live replay</a><a href="#how">How it works</a><a href="#decisions">Engineering decisions</a><a href="#reliability">Exceptions</a><a href="#value">Business value</a><a href="#faq">FAQ</a><a href="#try">Try it live</a><a href="#explore">Go deeper</a>
     </nav>
   </header>
 
@@ -357,6 +500,20 @@ body.se-on { padding-bottom: 130px; }
       <p class="lede" style="margin-bottom:8px">What has been measured so far is correctness, not business outcomes:</p>
       <div class="measured"><span>Testing Center 11/11 (agent v12)</span><span>Lockout check 0/5 → 5/5 after a fix</span><span>Routing 30/30</span><span>Policy answers 12/12 (English, v11)</span><span>"Which detail was wrong?" probe: 0/10 leaks</span></div>
     </div>
+  </section>
+
+  <section class="block" id="faq" aria-labelledby="faqTitle">
+    <span class="eyebrow">FAQ</span>
+    <h2 class="title" id="faqTitle">Questions about building and testing an Agentforce agent</h2>
+    <div class="faq">
+      <details><summary><h3>How do you test an Agentforce agent?</h3></summary><p>Test what the agent does, not only what it says. Check each turn&#x27;s trace for the action that ran, and replay multi-turn conversations, not just single questions. In this build the Testing Center suite passed 11/11 while the agent was skipping a verification check on retries; a live multi-turn replay caught it (0 of 5 runs correct), and after the fix it passed 5 of 5. That replay now runs as a regression test.</p></details>
+      <details><summary><h3>How do you stop an Agentforce agent from skipping a business rule?</h3></summary><p>Put the rule in code, not in the prompt. In Agent Script, an action marked with an available when condition does not exist for the model until the condition is true, so the order, Case and return actions only appear after Apex returns verified = true. Their inputs are bound to the verified order and email rather than filled in by the model, and the Apex re-checks ownership and runs in user mode.</p></details>
+      <details><summary><h3>How does the agent answer policy questions without making things up?</h3></summary><p>Policy questions are answered from the policy documents through an Agentforce Data Library, which runs a hybrid search over a Data Cloud index. The agent must search before it answers and must decline when nothing covers the question. On the English evaluation set it answered 12 of 12 answerable questions and declined 4 of 4 questions the documents do not cover (agent version 11).</p></details>
+      <details><summary><h3>When does the agent hand off to a human?</h3></summary><p>When the customer asks for a person, or after three failed verification attempts. Before handing off, Apex records a handoff Case with the reason and a short summary, and an Omni-Channel routing flow sends the chat to the service queue, so the person who picks it up does not start from zero.</p></details>
+      <details><summary><h3>What KPIs would you measure for an AI service agent in production?</h3></summary><p>Automated resolution rate, average handling time, escalation accuracy and cost per resolution. These are proposed production KPIs: this prototype has no production traffic, so they have not been measured. Session tracing, which this build already queries, provides most of the data needed.</p></details>
+      <details><summary><h3>Is this a production deployment?</h3></summary><p>No. It is a prototype running in a time-limited Salesforce demo org with fictional customers and orders. The replay on this page was recorded on 9 November 2026 against agent version 12 with real Apex, Flow and Data Cloud calls.</p></details>
+    </div>
+    <p class="lede">Written by Ahdi. Source code: <a href="https://github.com/ahdithanu/agentforce-order-support">github.com/ahdithanu/agentforce-order-support</a>. Last updated 26 November 2026.</p>
   </section>
 
   <section class="block" id="try" aria-labelledby="tryTitle">

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ahdithanu.github.io/agentforce-order-support/sitemap.xml
